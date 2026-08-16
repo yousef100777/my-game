@@ -1,0 +1,21 @@
+{
+  "name": "trivia-blitz-multiplayer",
+  "version": "1.0.0",
+  "description": "Real-time multiplayer trivia game with Socket.io",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["multiplayer", "trivia", "websocket", "socket.io", "game"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

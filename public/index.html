@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>تحدي المليون - لعبة تrivia جماعية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background particles canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Toast notifications container -->
+  <div id="toast-container"></div>
+
+  <!-- ============================================ -->
+  <!-- SCREEN: HOME / LOGIN -->
+  <!-- ============================================ -->
+  <div id="screen-home" class="screen active">
+    <div class="home-container">
+      <div class="logo-section">
+        <div class="logo-icon">⚽</div>
+        <h1 class="game-title">تحدي المليون</h1>
+        <p class="game-subtitle">لعبة كرة القدم الجماعية</p>
+        <div class="online-counter">
+          <span class="pulse-dot"></span>
+          <span id="online-text">متصل الآن</span>
+        </div>
+      </div>
+
+      <div class="card login-card">
+        <div class="input-group">
+          <label for="player-name">اسم اللاعب</label>
+          <input type="text" id="player-name" placeholder="أدخل اسمك" maxlength="20" autocomplete="off">
+        </div>
+
+        <div class="home-actions">
+          <button id="btn-create-room" class="btn btn-primary btn-glow">
+            <span class="btn-icon">🎮</span>
+            <span>إنشاء غرفة</span>
+          </button>
+
+          <div class="divider">
+            <span>أو</span>
+          </div>
+
+          <div class="join-section">
+            <div class="input-group">
+              <label for="room-code">كود الغرفة</label>
+              <input type="text" id="room-code" placeholder="مثال: ABC123" maxlength="6" autocomplete="off">
+            </div>
+            <button id="btn-join-room" class="btn btn-secondary">
+              <span class="btn-icon">🔗</span>
+              <span>الانضمام للغرفة</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-info">
+        <p>الأسئلة: كرة القدم العالمية والعربية</p>
+        <p class="version">v1.0.0</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- SCREEN: LOBBY -->
+  <!-- ============================================ -->
+  <div id="screen-lobby" class="screen">
+    <div class="lobby-container">
+      <div class="lobby-header">
+        <button id="btn-leave-lobby" class="btn-icon-only" title="خروج">✕</button>
+        <h2>اللوبي</h2>
+        <div class="room-code-display">
+          <span class="code-label">كود الغرفة:</span>
+          <span id="lobby-room-code" class="code-value">----</span>
+          <button id="btn-copy-code" class="btn-copy" title="نسخ">📋</button>
+        </div>
+      </div>
+
+      <div class="card players-card">
+        <h3>👥 اللاعبون (<span id="player-count">0</span>)</h3>
+        <div id="players-list" class="players-list">
+          <!-- Players injected here -->
+        </div>
+      </div>
+
+      <div class="lobby-actions">
+        <button id="btn-start-game" class="btn btn-primary btn-glow" disabled>
+          <span class="btn-icon">▶</span>
+          <span>ابدأ اللعبة</span>
+        </button>
+        <p id="start-hint" class="hint-text">يجب أن يكون هناك لاعب واحد على الأقل</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- SCREEN: GAME -->
+  <!-- ============================================ -->
+  <div id="screen-game" class="screen">
+    <div class="game-container">
+      <!-- Top Bar -->
+      <div class="game-top-bar">
+        <div class="question-counter">
+          <span id="q-current">1</span> / <span id="q-total">10</span>
+        </div>
+        <div class="category-badge" id="q-category">الفئة</div>
+        <div class="timer-bar-container">
+          <div id="timer-bar" class="timer-bar"></div>
+        </div>
+        <div class="timer-text" id="timer-text">15</div>
+      </div>
+
+      <!-- Question Area -->
+      <div class="question-card">
+        <div class="question-text" id="question-text">جاري تحميل السؤال...</div>
+      </div>
+
+      <!-- Options Grid -->
+      <div class="options-grid" id="options-grid">
+        <!-- Options injected here -->
+      </div>
+
+      <!-- Players Status Bar -->
+      <div class="players-status" id="players-status">
+        <!-- Player avatars with answer status -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- SCREEN: ROUND RESULT -->
+  <!-- ============================================ -->
+  <div id="screen-round-result" class="screen">
+    <div class="result-container">
+      <div class="result-header">
+        <h2 id="round-result-title">نتيجة الجولة</h2>
+      </div>
+
+      <div class="correct-answer-section">
+        <div class="answer-label">الإجابة الصحيحة:</div>
+        <div id="correct-answer-display" class="correct-answer-box">---</div>
+      </div>
+
+      <div class="card round-results-card">
+        <h3>🏆 نتائج هذه الجولة</h3>
+        <div id="round-results-list" class="results-list">
+          <!-- Results injected here -->
+        </div>
+      </div>
+
+      <div class="card leaderboard-card">
+        <h3>📊 الترتيب العام</h3>
+        <div id="round-leaderboard" class="leaderboard-list">
+          <!-- Leaderboard injected here -->
+        </div>
+      </div>
+
+      <div class="next-round-timer">
+        الجولة التالية بعد <span id="next-round-countdown">5</span> ثواني...
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- SCREEN: GAME OVER -->
+  <!-- ============================================ -->
+  <div id="screen-gameover" class="screen">
+    <div class="gameover-container">
+      <div class="trophy-animation">🏆</div>
+      <h1 class="gameover-title">انتهت اللعبة!</h1>
+
+      <div class="card final-standings-card">
+        <h3>الترتيب النهائي</h3>
+        <div id="final-leaderboard" class="final-leaderboard">
+          <!-- Final standings injected here -->
+        </div>
+      </div>
+
+      <div class="gameover-actions">
+        <button id="btn-play-again" class="btn btn-primary btn-glow">
+          <span class="btn-icon">🔄</span>
+          <span>لعب مرة أخرى</span>
+        </button>
+        <button id="btn-back-home" class="btn btn-secondary">
+          <span class="btn-icon">🏠</span>
+          <span>القائمة الرئيسية</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loading-text">جاري الاتصال...</p>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
