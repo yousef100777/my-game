@@ -1,7 +1,6 @@
 /**
  * Trivia Blitz - Real-time Multiplayer Trivia Game Server
- * Built with Node.js, Express, and Socket.io
- * Features: Chat, Room Settings, Sound Events
+ * Railway-ready version
  */
 
 const express = require('express');
@@ -22,23 +21,29 @@ const io = new Server(server, {
 });
 
 // ============================================
-// STATIC FILES - ROBUST PATH HANDLING
+// STATIC FILES
 // ============================================
 const publicPath = path.join(__dirname, 'public');
 
-// Check if public folder exists
-if (!fs.existsSync(publicPath)) {
-  console.error('ERROR: public folder not found at:', publicPath);
-  console.error('Current directory:', __dirname);
-  console.error('Files in current dir:', fs.readdirSync(__dirname));
-  console.error('Please make sure the "public" folder exists next to server.js');
-  // Don't exit - let Railway show the error in logs
-} else {
-  console.log('Public folder found at:', publicPath);
+console.log('Current directory:', __dirname);
+console.log('Public folder path:', publicPath);
+console.log('Public folder exists:', fs.existsSync(publicPath));
+
+if (fs.existsSync(publicPath)) {
+  console.log('Files in public:', fs.readdirSync(publicPath));
 }
 
 // Serve static files
 app.use(express.static(publicPath));
+
+// ============================================
+// ROUTES (ORDER MATTERS!)
+// ============================================
+
+// Health check FIRST (before catch-all)
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', uptime: process.uptime() });
+});
 
 // Explicit root route
 app.get('/', (req, res) => {
@@ -50,7 +55,7 @@ app.get('/', (req, res) => {
   }
 });
 
-// Fallback for SPA routes
+// Fallback for SPA routes (LAST)
 app.get('*', (req, res) => {
   const indexPath = path.join(publicPath, 'index.html');
   if (fs.existsSync(indexPath)) {
@@ -58,11 +63,6 @@ app.get('*', (req, res) => {
   } else {
     res.status(404).send('index.html not found');
   }
-});
-
-// Health check endpoint for Railway
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok', uptime: process.uptime() });
 });
 
 // ============================================
@@ -593,6 +593,7 @@ function handleDisconnect(socket) {
 // ============================================
 const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0';
+
 server.listen(PORT, HOST, () => {
   console.log(`╔══════════════════════════════════════════╗`);
   console.log(`║     TRIVIA BLITZ SERVER RUNNING          ║`);
